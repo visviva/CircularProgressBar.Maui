@@ -1,8 +1,6 @@
 namespace CircularProgressBar.Maui;
 
-public record class RingProgress(float InnerProgress, float OuterProgress, bool IsEnabled);
-
-public readonly record struct RingProperties(
+internal readonly record struct RingProperties(
     float RingThickness,
     float RingSpacing,
     float StartAngle,
@@ -11,22 +9,22 @@ public readonly record struct RingProperties(
     Color ProgressColor
 );
 
-public class CircularProgressBarDrawable : IDrawable
+internal sealed class CircularProgressBarDrawable : IDrawable
 {
+    private readonly RingProperties _ringProperties;
+
+    public CircularProgressBarDrawable(RingProperties ringProperties)
+    {
+        _ringProperties = ringProperties;
+    }
+
     public event Action<float>? ContentDiameterChanged;
 
-    public RingProperties RingProperties { get; set; } =
-        new RingProperties
-        {
-            RingThickness = 8.0f,
-            RingSpacing = 4.0f,
-            StartAngle = 90.0f,
-            DisabledOpacity = 0.38f,
-            TrackColor = Colors.DarkSlateGrey,
-            ProgressColor = Colors.DeepSkyBlue,
-        };
+    public float InnerProgress { get; set; }
 
-    public RingProgress RingProgress { get; set; } = new RingProgress(0.0f, 0.0f, true);
+    public float OuterProgress { get; set; }
+
+    public bool IsEnabled { get; set; } = true;
 
     public float ContentDiameter { get; private set; } = 0.0f;
 
@@ -41,8 +39,8 @@ public class CircularProgressBarDrawable : IDrawable
 
         var ringGeometry = RingsGeometry.Create(
             diameter,
-            RingProperties.RingThickness,
-            RingProperties.RingSpacing
+            _ringProperties.RingThickness,
+            _ringProperties.RingSpacing
         );
 
         if (ringGeometry.Thickness <= 0 || ringGeometry.ContentDiameter <= 0)
@@ -57,30 +55,30 @@ public class CircularProgressBarDrawable : IDrawable
             dirtyRect.Left + (dirtyRect.Width / 2),
             dirtyRect.Top + (dirtyRect.Height / 2)
         );
-        float startAngle = NormalizeAngle(RingProperties.StartAngle);
+        float startAngle = NormalizeAngle(_ringProperties.StartAngle);
 
         canvas.SaveState();
 
-        canvas.Alpha = RingProgress.IsEnabled ? 1.0f : RingProperties.DisabledOpacity;
+        canvas.Alpha = IsEnabled ? 1.0f : _ringProperties.DisabledOpacity;
         canvas.StrokeSize = ringGeometry.Thickness;
 
-        DrawRing(canvas, center, ringGeometry.InnerRadius, RingProperties.TrackColor);
+        DrawRing(canvas, center, ringGeometry.InnerRadius, _ringProperties.TrackColor);
         DrawProgressArc(
             canvas,
             center,
             ringGeometry.InnerRadius,
-            RingProperties.ProgressColor,
-            RingProgress.InnerProgress,
+            _ringProperties.ProgressColor,
+            InnerProgress,
             startAngle
         );
 
-        DrawRing(canvas, center, ringGeometry.OuterRadius, RingProperties.TrackColor);
+        DrawRing(canvas, center, ringGeometry.OuterRadius, _ringProperties.TrackColor);
         DrawProgressArc(
             canvas,
             center,
             ringGeometry.OuterRadius,
-            RingProperties.ProgressColor,
-            RingProgress.OuterProgress,
+            _ringProperties.ProgressColor,
+            OuterProgress,
             startAngle
         );
 
@@ -154,11 +152,7 @@ public class CircularProgressBarDrawable : IDrawable
         float ContentDiameter
     )
     {
-        public static RingsGeometry Create(
-            float diameter,
-            float requestedThickness,
-            float requestedSpacing
-        )
+        public static RingsGeometry Create(float diameter, float requestedThickness, float requestedSpacing)
         {
             float availableRadius = diameter / 2;
             float thickness = Math.Min(SanitizeLength(requestedThickness), availableRadius / 2);

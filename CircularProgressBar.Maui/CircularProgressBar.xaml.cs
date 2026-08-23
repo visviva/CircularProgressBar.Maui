@@ -13,7 +13,7 @@ public partial class CircularProgressBar : ContentView
         typeof(float),
         typeof(CircularProgressBar),
         8.0f,
-        propertyChanged: OnDrawablePropertyChanged
+        propertyChanged: OnRingPropertiesChanged
     );
 
     public static readonly BindableProperty RingSpacingProperty = BindableProperty.Create(
@@ -21,7 +21,7 @@ public partial class CircularProgressBar : ContentView
         typeof(float),
         typeof(CircularProgressBar),
         4.0f,
-        propertyChanged: OnDrawablePropertyChanged
+        propertyChanged: OnRingPropertiesChanged
     );
 
     public static readonly BindableProperty StartAngleProperty = BindableProperty.Create(
@@ -29,7 +29,7 @@ public partial class CircularProgressBar : ContentView
         typeof(float),
         typeof(CircularProgressBar),
         90.0f,
-        propertyChanged: OnDrawablePropertyChanged
+        propertyChanged: OnRingPropertiesChanged
     );
 
     public static readonly BindableProperty DisabledOpacityProperty = BindableProperty.Create(
@@ -37,7 +37,7 @@ public partial class CircularProgressBar : ContentView
         typeof(float),
         typeof(CircularProgressBar),
         0.38f,
-        propertyChanged: OnDrawablePropertyChanged
+        propertyChanged: OnRingPropertiesChanged
     );
 
     public static readonly BindableProperty TrackColorProperty = BindableProperty.Create(
@@ -45,7 +45,7 @@ public partial class CircularProgressBar : ContentView
         typeof(Color),
         typeof(CircularProgressBar),
         Colors.DarkSlateGrey,
-        propertyChanged: OnDrawablePropertyChanged
+        propertyChanged: OnRingPropertiesChanged
     );
 
     public static readonly BindableProperty ProgressColorProperty = BindableProperty.Create(
@@ -53,7 +53,7 @@ public partial class CircularProgressBar : ContentView
         typeof(Color),
         typeof(CircularProgressBar),
         Colors.DeepSkyBlue,
-        propertyChanged: OnDrawablePropertyChanged
+        propertyChanged: OnRingPropertiesChanged
     );
 
     public static readonly BindableProperty InnerProgressProperty = BindableProperty.Create(
@@ -61,7 +61,7 @@ public partial class CircularProgressBar : ContentView
         typeof(float),
         typeof(CircularProgressBar),
         0.0f,
-        propertyChanged: OnDrawablePropertyChanged
+        propertyChanged: OnRingProgressChanged
     );
 
     public static readonly BindableProperty OuterProgressProperty = BindableProperty.Create(
@@ -69,37 +69,34 @@ public partial class CircularProgressBar : ContentView
         typeof(float),
         typeof(CircularProgressBar),
         0.0f,
-        propertyChanged: OnDrawablePropertyChanged
+        propertyChanged: OnRingProgressChanged
     );
 
-    private static readonly BindablePropertyKey ContentDiameterPropertyKey =
-        BindableProperty.CreateReadOnly(
-            nameof(ContentDiameter),
-            typeof(float),
-            typeof(CircularProgressBar),
-            0.0f
-        );
+    private static readonly BindablePropertyKey ContentDiameterPropertyKey = BindableProperty.CreateReadOnly(
+        nameof(ContentDiameter),
+        typeof(float),
+        typeof(CircularProgressBar),
+        0.0f
+    );
 
     public static readonly BindableProperty ContentDiameterProperty =
         ContentDiameterPropertyKey.BindableProperty;
 
-    private static readonly BindablePropertyKey CenterContentMaxPropertyKey =
-        BindableProperty.CreateReadOnly(
-            nameof(CenterContentMax),
-            typeof(double),
-            typeof(CircularProgressBar),
-            0.0
-        );
+    private static readonly BindablePropertyKey CenterContentMaxPropertyKey = BindableProperty.CreateReadOnly(
+        nameof(CenterContentMax),
+        typeof(double),
+        typeof(CircularProgressBar),
+        0.0
+    );
 
     public static readonly BindableProperty CenterContentMaxProperty =
         CenterContentMaxPropertyKey.BindableProperty;
 
-    private readonly CircularProgressBarDrawable _drawable = new();
+    private CircularProgressBarDrawable? _drawable;
     private GraphicsView? _graphicsView;
 
     public CircularProgressBar()
     {
-        _drawable.ContentDiameterChanged += OnContentDiameterChanged;
         PropertyChanged += OnViewPropertyChanged;
 
         InitializeComponent();
@@ -169,19 +166,18 @@ public partial class CircularProgressBar : ContentView
         base.OnApplyTemplate();
 
         _graphicsView = GetTemplateChild("GraphicsView") as GraphicsView;
-        if (_graphicsView is not null)
-        {
-            _graphicsView.Drawable = _drawable;
-        }
-
-        UpdateDrawable();
+        ReplaceDrawable();
     }
 
-    private static void OnDrawablePropertyChanged(
-        BindableObject bindable,
-        object oldValue,
-        object newValue
-    )
+    private static void OnRingPropertiesChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is CircularProgressBar view)
+        {
+            view.ReplaceDrawable();
+        }
+    }
+
+    private static void OnRingProgressChanged(BindableObject bindable, object oldValue, object newValue)
     {
         if (bindable is CircularProgressBar view)
         {
@@ -191,23 +187,46 @@ public partial class CircularProgressBar : ContentView
 
     private void UpdateDrawable()
     {
-        _drawable.RingProperties = new RingProperties(
-            RingThickness,
-            RingSpacing,
-            StartAngle,
-            DisabledOpacity,
-            TrackColor,
-            ProgressColor
-        );
-        _drawable.RingProgress = new RingProgress(InnerProgress, OuterProgress, IsEnabled);
+        if (_drawable is null)
+        {
+            return;
+        }
 
+        _drawable.InnerProgress = InnerProgress;
+        _drawable.OuterProgress = OuterProgress;
+        _drawable.IsEnabled = IsEnabled;
         _graphicsView?.Invalidate();
     }
 
-    private void OnViewPropertyChanged(
-        object? sender,
-        System.ComponentModel.PropertyChangedEventArgs e
-    )
+    private void ReplaceDrawable()
+    {
+        if (_graphicsView is null)
+        {
+            return;
+        }
+
+        if (_drawable is not null)
+        {
+            _drawable.ContentDiameterChanged -= OnContentDiameterChanged;
+        }
+
+        _drawable = new CircularProgressBarDrawable(
+            new RingProperties(
+                RingThickness,
+                RingSpacing,
+                StartAngle,
+                DisabledOpacity,
+                TrackColor,
+                ProgressColor
+            )
+        );
+
+        _drawable.ContentDiameterChanged += OnContentDiameterChanged;
+        _graphicsView.Drawable = _drawable;
+        UpdateDrawable();
+    }
+
+    private void OnViewPropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(IsEnabled))
         {
