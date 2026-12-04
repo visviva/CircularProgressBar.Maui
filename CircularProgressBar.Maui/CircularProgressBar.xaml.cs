@@ -40,12 +40,44 @@ public partial class CircularProgressBar : ContentView
         propertyChanged: OnRingPropertiesChanged
     );
 
+    public static readonly BindableProperty InnerTrackColorProperty = BindableProperty.Create(
+        nameof(InnerTrackColor),
+        typeof(Color),
+        typeof(CircularProgressBar),
+        Colors.DarkSlateGrey,
+        propertyChanged: OnRingPropertiesChanged
+    );
+
+    public static readonly BindableProperty InnerProgressColorProperty = BindableProperty.Create(
+        nameof(InnerProgressColor),
+        typeof(Color),
+        typeof(CircularProgressBar),
+        Colors.DeepSkyBlue,
+        propertyChanged: OnRingPropertiesChanged
+    );
+
+    public static readonly BindableProperty OuterTrackColorProperty = BindableProperty.Create(
+        nameof(OuterTrackColor),
+        typeof(Color),
+        typeof(CircularProgressBar),
+        Colors.DarkSlateGrey,
+        propertyChanged: OnRingPropertiesChanged
+    );
+
+    public static readonly BindableProperty OuterProgressColorProperty = BindableProperty.Create(
+        nameof(OuterProgressColor),
+        typeof(Color),
+        typeof(CircularProgressBar),
+        Colors.DeepSkyBlue,
+        propertyChanged: OnRingPropertiesChanged
+    );
+
     public static readonly BindableProperty TrackColorProperty = BindableProperty.Create(
         nameof(TrackColor),
         typeof(Color),
         typeof(CircularProgressBar),
         Colors.DarkSlateGrey,
-        propertyChanged: OnRingPropertiesChanged
+        propertyChanged: OnLegacyTrackColorChanged
     );
 
     public static readonly BindableProperty ProgressColorProperty = BindableProperty.Create(
@@ -53,7 +85,7 @@ public partial class CircularProgressBar : ContentView
         typeof(Color),
         typeof(CircularProgressBar),
         Colors.DeepSkyBlue,
-        propertyChanged: OnRingPropertiesChanged
+        propertyChanged: OnLegacyProgressColorChanged
     );
 
     public static readonly BindableProperty InnerProgressProperty = BindableProperty.Create(
@@ -133,6 +165,30 @@ public partial class CircularProgressBar : ContentView
         set => SetValue(DisabledOpacityProperty, value);
     }
 
+    public Color InnerTrackColor
+    {
+        get => (Color)GetValue(InnerTrackColorProperty);
+        set => SetValue(InnerTrackColorProperty, value);
+    }
+
+    public Color InnerProgressColor
+    {
+        get => (Color)GetValue(InnerProgressColorProperty);
+        set => SetValue(InnerProgressColorProperty, value);
+    }
+
+    public Color OuterTrackColor
+    {
+        get => (Color)GetValue(OuterTrackColorProperty);
+        set => SetValue(OuterTrackColorProperty, value);
+    }
+
+    public Color OuterProgressColor
+    {
+        get => (Color)GetValue(OuterProgressColorProperty);
+        set => SetValue(OuterProgressColorProperty, value);
+    }
+
     public Color TrackColor
     {
         get => (Color)GetValue(TrackColorProperty);
@@ -177,6 +233,28 @@ public partial class CircularProgressBar : ContentView
         }
     }
 
+    private static void OnLegacyTrackColorChanged(BindableObject bindable, object oldValue, object newValue)
+    {
+        if (bindable is CircularProgressBar view && newValue is Color color)
+        {
+            view.InnerTrackColor = color;
+            view.OuterTrackColor = color;
+        }
+    }
+
+    private static void OnLegacyProgressColorChanged(
+        BindableObject bindable,
+        object oldValue,
+        object newValue
+    )
+    {
+        if (bindable is CircularProgressBar view && newValue is Color color)
+        {
+            view.InnerProgressColor = color;
+            view.OuterProgressColor = color;
+        }
+    }
+
     private static void OnRingProgressChanged(BindableObject bindable, object oldValue, object newValue)
     {
         if (bindable is CircularProgressBar view)
@@ -216,8 +294,10 @@ public partial class CircularProgressBar : ContentView
                 RingSpacing,
                 StartAngle,
                 DisabledOpacity,
-                TrackColor,
-                ProgressColor
+                InnerTrackColor,
+                InnerProgressColor,
+                OuterTrackColor,
+                OuterProgressColor
             )
         );
 

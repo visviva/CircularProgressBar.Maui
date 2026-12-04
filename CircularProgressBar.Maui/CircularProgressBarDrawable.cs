@@ -5,8 +5,10 @@ internal readonly record struct RingProperties(
     float RingSpacing,
     float StartAngle,
     float DisabledOpacity,
-    Color TrackColor,
-    Color ProgressColor
+    Color InnerTrackColor,
+    Color InnerProgressColor,
+    Color OuterTrackColor,
+    Color OuterProgressColor
 );
 
 internal sealed class CircularProgressBarDrawable : IDrawable
@@ -62,22 +64,22 @@ internal sealed class CircularProgressBarDrawable : IDrawable
         canvas.Alpha = IsEnabled ? 1.0f : _ringProperties.DisabledOpacity;
         canvas.StrokeSize = ringGeometry.Thickness;
 
-        DrawRing(canvas, center, ringGeometry.InnerRadius, _ringProperties.TrackColor);
+        DrawRing(canvas, center, ringGeometry.InnerRadius, _ringProperties.InnerTrackColor);
         DrawProgressArc(
             canvas,
             center,
             ringGeometry.InnerRadius,
-            _ringProperties.ProgressColor,
+            _ringProperties.InnerProgressColor,
             InnerProgress,
             startAngle
         );
 
-        DrawRing(canvas, center, ringGeometry.OuterRadius, _ringProperties.TrackColor);
+        DrawRing(canvas, center, ringGeometry.OuterRadius, _ringProperties.OuterTrackColor);
         DrawProgressArc(
             canvas,
             center,
             ringGeometry.OuterRadius,
-            _ringProperties.ProgressColor,
+            _ringProperties.OuterProgressColor,
             OuterProgress,
             startAngle
         );

@@ -6,7 +6,7 @@
 [![NuGet](https://img.shields.io/nuget/v/CircularProgressBar.Maui.svg)](https://www.nuget.org/packages/CircularProgressBar.Maui)
 
 A customizable double-ring circular progress control for .NET MAUI. It supports independent inner
-and outer progress values, configurable ring geometry and colors, disabled-state opacity, and
+and outer progress values and colors, configurable ring geometry, disabled-state opacity, and
 clipped content in the center of the rings.
 
 <img width="473" height="770" alt="image" src="https://github.com/user-attachments/assets/71714c0e-e9a5-4d7f-b64d-11f01dc34f9e" />
@@ -14,8 +14,8 @@ clipped content in the center of the rings.
 
 ## Features
 
-- Independent inner and outer progress values
-- Configurable thickness, spacing, start angle, track color, and progress color
+- Independent inner and outer progress values, track colors, and progress colors
+- Configurable thickness, spacing, and start angle
 - Disabled-state opacity controlled through the standard `IsEnabled` property
 - Arbitrary XAML content centered and clipped to the available inner diameter
 - Bindable properties suitable for MVVM applications
@@ -47,8 +47,10 @@ Add the control namespace to a XAML page and configure the two progress values f
     RingThickness="30"
     RingSpacing="20"
     StartAngle="90"
-    TrackColor="#2F4F4F"
-    ProgressColor="#00BFFF"
+    InnerTrackColor="#2F4F4F"
+    InnerProgressColor="#00BFFF"
+    OuterTrackColor="#483D8B"
+    OuterProgressColor="#FFA500"
     DisabledOpacity="0.2"
   >
     <VerticalStackLayout HorizontalOptions="Center" VerticalOptions="Center">
@@ -65,8 +67,10 @@ All configurable values are bindable:
 <cpb:CircularProgressBar
   InnerProgress="{Binding InnerProgress}"
   OuterProgress="{Binding OuterProgress}"
-  TrackColor="{Binding TrackColor}"
-  ProgressColor="{Binding ProgressColor}"
+  InnerTrackColor="{Binding InnerTrackColor}"
+  InnerProgressColor="{Binding InnerProgressColor}"
+  OuterTrackColor="{Binding OuterTrackColor}"
+  OuterProgressColor="{Binding OuterProgressColor}"
   IsEnabled="{Binding IsProgressEnabled}"
   ContentDiameter="{Binding ContentDiameter, Mode=OneWayToSource}"
 />
@@ -81,8 +85,12 @@ All configurable values are bindable:
 | `RingThickness` | `float` | `8` | Stroke thickness of both rings. |
 | `RingSpacing` | `float` | `4` | Space between the inner and outer rings. |
 | `StartAngle` | `float` | `90` | Progress start angle in degrees. |
-| `TrackColor` | `Color` | `DarkSlateGrey` | Color of the unfilled tracks. |
-| `ProgressColor` | `Color` | `DeepSkyBlue` | Color of the progress arcs. |
+| `InnerTrackColor` | `Color` | `DarkSlateGrey` | Inner ring background/track color. |
+| `InnerProgressColor` | `Color` | `DeepSkyBlue` | Inner ring progress color. |
+| `OuterTrackColor` | `Color` | `DarkSlateGrey` | Outer ring background/track color. |
+| `OuterProgressColor` | `Color` | `DeepSkyBlue` | Outer ring progress color. |
+| `TrackColor` | `Color` | `DarkSlateGrey` | Legacy shared track color; sets both ring track colors. |
+| `ProgressColor` | `Color` | `DeepSkyBlue` | Legacy shared progress color; sets both ring progress colors. |
 | `DisabledOpacity` | `float` | `0.38` | Ring opacity when `IsEnabled` is `false`. |
 | `ContentDiameter` | `float` | Read-only | Diameter available to centered content after drawing. |
 

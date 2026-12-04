@@ -17,9 +17,9 @@ Keep the shared MAUI package version in `Directory.Build.props`; both projects m
 - `dotnet tool restore` installs the pinned Husky and CSharpier tools.
 - `dotnet restore CircularProgressBar.Maui.slnx` restores all workloads and NuGet dependencies.
 - `dotnet build CircularProgressBar.Maui.slnx` builds every target supported by the host OS.
-- `dotnet build CircularProgressBar.Maui.Demo/CircularProgressBar.Maui.Demo.csproj -f net10.0-android --no-restore`
+- `dotnet build CircularProgressBar.Maui.Demo/CircularProgressBar.Maui.Demo.csproj -f net11.0-android --no-restore`
   matches the Android CI build.
-- On Windows, replace the framework with `net10.0-windows10.0.19041.0`.
+- On Windows, replace the framework with `net11.0-windows10.0.19041.0`.
 - `dotnet run --project CircularProgressBar.Maui.Demo -f <framework>` launches the demo locally.
 - `dotnet csharpier check .` verifies formatting; `dotnet csharpier format .` applies it.
 

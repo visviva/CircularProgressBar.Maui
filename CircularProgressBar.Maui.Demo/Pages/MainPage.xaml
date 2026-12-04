@@ -16,8 +16,10 @@
         RingSpacing="{Binding RingSpacing}"
         StartAngle="{Binding StartAngle}"
         DisabledOpacity="{Binding DisabledOpacity}"
-        TrackColor="{Binding TrackColor}"
-        ProgressColor="{Binding ProgressColor}"
+        InnerTrackColor="{Binding InnerTrackColor}"
+        InnerProgressColor="{Binding InnerProgressColor}"
+        OuterTrackColor="{Binding OuterTrackColor}"
+        OuterProgressColor="{Binding OuterProgressColor}"
         InnerProgress="{Binding InnerProgress}"
         OuterProgress="{Binding OuterProgress}"
         IsEnabled="{Binding IsProgressEnabled}"
@@ -130,22 +132,42 @@
       </Grid>
 
       <Grid ColumnDefinitions="170,*" ColumnSpacing="15">
-        <Label Text="Track color" VerticalOptions="Center" />
+        <Label Text="Inner ring background" VerticalOptions="Center" />
         <shiny:ColorPickerButton
           Grid.Column="1"
-          SelectedColor="{Binding TrackColor, Mode=TwoWay}"
+          SelectedColor="{Binding InnerTrackColor, Mode=TwoWay}"
           ShowOpacity="True"
-          Text="Pick track color"
+          Text="Pick inner background"
         />
       </Grid>
 
       <Grid ColumnDefinitions="170,*" ColumnSpacing="15">
-        <Label Text="Progress color" VerticalOptions="Center" />
+        <Label Text="Inner ring progress" VerticalOptions="Center" />
         <shiny:ColorPickerButton
           Grid.Column="1"
-          SelectedColor="{Binding ProgressColor, Mode=TwoWay}"
+          SelectedColor="{Binding InnerProgressColor, Mode=TwoWay}"
           ShowOpacity="True"
-          Text="Pick progress color"
+          Text="Pick inner progress"
+        />
+      </Grid>
+
+      <Grid ColumnDefinitions="170,*" ColumnSpacing="15">
+        <Label Text="Outer ring background" VerticalOptions="Center" />
+        <shiny:ColorPickerButton
+          Grid.Column="1"
+          SelectedColor="{Binding OuterTrackColor, Mode=TwoWay}"
+          ShowOpacity="True"
+          Text="Pick outer background"
+        />
+      </Grid>
+
+      <Grid ColumnDefinitions="170,*" ColumnSpacing="15">
+        <Label Text="Outer ring progress" VerticalOptions="Center" />
+        <shiny:ColorPickerButton
+          Grid.Column="1"
+          SelectedColor="{Binding OuterProgressColor, Mode=TwoWay}"
+          ShowOpacity="True"
+          Text="Pick outer progress"
         />
       </Grid>
 
