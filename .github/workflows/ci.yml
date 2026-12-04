@@ -69,10 +69,15 @@ jobs:
 
   apple:
     name: Apple platforms (macOS)
-    runs-on: macos-latest
+    runs-on: xcode-27
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+
+      - name: Select Xcode 27.2
+        run: |
+          sudo xcode-select --switch /Applications/Xcode_27.2.app
+          xcodebuild -version
 
       - name: Set up .NET
         uses: actions/setup-dotnet@v6
